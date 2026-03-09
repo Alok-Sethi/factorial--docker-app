@@ -1,0 +1,133 @@
+# Docker Cheatsheet
+
+## Dockerfile Instructions
+
+### FROM
+Specifies the base image for the Docker image.
+Example: `FROM python:3.11-slim`
+Description: Uses the slim version of Python 3.11 as the base image.
+
+### RUN
+Executes commands in the container during the build process.
+Example: `RUN mkdir /Ops`
+Description: Creates a directory named /Ops in the container.
+
+### WORKDIR
+Sets the working directory for subsequent instructions. If you do not create any directory, the default is WORKDIR /App; otherwise, WORKDIR /<new dir> such as /Ops.
+Example: `WORKDIR /App`
+Description: Changes the current working directory to /App for any RUN, CMD, ENTRYPOINT, COPY, or ADD instructions that follow.
+
+### RUN (another example)
+Example: `RUN chdir /Ops`
+Description: Note: `chdir` is not a valid command; use `cd` in a shell or set WORKDIR. This would attempt to change directory, but it's better to use WORKDIR.
+
+### COPY
+Copies files or directories from the host to the container.
+Example: `COPY . /app`
+Description: Copies all files from the current directory on the host to /app in the container.
+
+### ADD
+Similar to COPY, but can also extract tar files and fetch from URLs.
+Example: `ADD source.tar.gz /app`
+Description: Extracts source.tar.gz into /app.
+
+### ENV
+Sets environment variables.
+Example: `ENV APP_ENV=production`
+Description: Sets the APP_ENV variable to 'production'.
+
+### EXPOSE
+Informs Docker that the container listens on specified network ports at runtime.
+Example: `EXPOSE 8080`
+Description: Indicates the container will listen on port 8080.
+
+### CMD
+Provides defaults for executing a container.
+Example: `CMD ["python", "app.py"]`
+Description: Runs `python app.py` when the container starts (can be overridden).
+
+### ENTRYPOINT
+Configures the container to run as an executable.
+Example: `ENTRYPOINT ["python", "app.py"]`
+Description: Sets `python app.py` as the entrypoint; arguments can be passed at runtime.
+
+### VOLUME
+Creates a mount point for externally mounted volumes.
+Example: `VOLUME /data`
+Description: Designates /data as a volume that can be mounted.
+
+### USER
+Sets the user for running subsequent commands.
+Example: `USER appuser`
+Description: Switches to the appuser for RUN, CMD, and ENTRYPOINT.
+
+### ARG
+Defines variables that can be passed at build time.
+Example: `ARG VERSION=1.0`
+Description: Sets VERSION to 1.0, usable in the Dockerfile.
+
+### LABEL
+Adds metadata to the image.
+Example: `LABEL maintainer="your@email.com"`
+Description: Adds a label for the maintainer.
+
+### ONBUILD
+Adds triggers to the image for when it's used as a base.
+Example: `ONBUILD RUN echo "Building on top"`
+Description: Executes when another image is built FROM this one.
+
+### SHELL
+Sets the default shell for RUN instructions.
+Example: `SHELL ["/bin/bash", "-c"]`
+Description: Uses bash as the shell for RUN commands.
+
+## Managing Dependencies
+
+### requirements.txt
+A file listing Python dependencies for the project.
+Example content:
+```
+numpy==1.21.0
+pandas==1.3.0
+```
+Description: Use `pip install -r requirements.txt` to install all listed libraries. In Dockerfile, use:
+```
+COPY requirements.txt /Ops
+RUN pip install --no-cache-dir -r requirements.txt
+```
+
+To execute: Run `pip install -r requirements.txt` in your environment.
+
+## Common Docker Commands
+
+### Build an image
+`docker build -t myimage .`
+Description: Builds an image from the Dockerfile in the current directory, tagging it as 'myimage'.
+
+### Run a container
+`docker run -d --name mycontainer myimage`
+Description: Runs the image as a detached container named 'mycontainer'.
+
+### List containers
+`docker ps -a`
+Description: Lists all containers, including stopped ones.
+
+### Stop a container
+`docker stop mycontainer`
+Description: Stops the running container.
+
+### Remove a container
+`docker rm mycontainer`
+Description: Removes the stopped container.
+
+### Remove an image
+`docker rmi myimage`
+Description: Removes the image.
+
+### View logs
+`docker logs mycontainer`
+Description: Shows the logs from the container.
+
+### Execute a command in a running container
+`docker exec -it mycontainer /bin/bash`
+Description: Opens an interactive bash shell in the running container.
