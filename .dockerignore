@@ -1,0 +1,9 @@
+# Ignore local virtual environment and temporary files
+.venv
+env
+venv
+__pycache__
+*.pyc
+.git
+*.pyo
+*.pyd
